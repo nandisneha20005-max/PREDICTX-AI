@@ -1,0 +1,51 @@
+{
+  "selected_model": "xgboost",
+  "imbalance_strategy": "class_weight",
+  "best_params": {
+    "clf__learning_rate": 0.1,
+    "clf__max_depth": 7,
+    "clf__n_estimators": 200,
+    "clf__subsample": 1.0
+  },
+  "test_rows": 2000,
+  "test_positives": 68,
+  "test_metrics_baseline_0_5": {
+    "threshold": 0.5,
+    "precision": 0.7391,
+    "recall": 0.75,
+    "f1": 0.7445,
+    "pr_auc": 0.8296,
+    "roc_auc": 0.9714,
+    "confusion_matrix": {
+      "tn": 1914,
+      "fp": 18,
+      "fn": 17,
+      "tp": 51
+    },
+    "false_negatives": 17
+  },
+  "test_metrics_oof_threshold": {
+    "threshold": 0.72,
+    "precision": 0.85,
+    "recall": 0.75,
+    "f1": 0.7969,
+    "pr_auc": 0.8296,
+    "roc_auc": 0.9714,
+    "confusion_matrix": {
+      "tn": 1923,
+      "fp": 9,
+      "fn": 17,
+      "tp": 51
+    },
+    "false_negatives": 17
+  },
+  "feature_importances_predictive_only": {
+    "Rotational speed [rpm]": 0.3681,
+    "Torque [Nm]": 0.2675,
+    "Tool wear [min]": 0.2263,
+    "Air temperature [K]": 0.0558,
+    "Process temperature [K]": 0.0451,
+    "Type": 0.0373
+  },
+  "feature_importance_disclaimer": "Feature importance reflects predictive association in the dataset only and does not prove physical root causes."
+}

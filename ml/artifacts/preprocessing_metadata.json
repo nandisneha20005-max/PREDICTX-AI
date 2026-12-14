@@ -1,0 +1,74 @@
+{
+  "random_state": 42,
+  "test_size": 0.2,
+  "raw_csv_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "versions": {
+    "python": "3.13.7",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "imbalanced-learn": "0.14.2",
+    "joblib": "1.6.0"
+  },
+  "selected_features_raw": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+    "Type"
+  ],
+  "excluded_columns": [
+    "UDI",
+    "Product ID",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "output_feature_names": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+    "Type"
+  ],
+  "type_encoding": {
+    "L": 0,
+    "M": 1,
+    "H": 2
+  },
+  "rows": {
+    "total": 10000,
+    "train": 8000,
+    "test": 2000,
+    "train_smote": 15458
+  },
+  "class_counts": {
+    "full": {
+      "0": 9661,
+      "1": 339
+    },
+    "train": {
+      "0": 7729,
+      "1": 271
+    },
+    "test": {
+      "0": 1932,
+      "1": 68
+    },
+    "train_smote": {
+      "0": 7729,
+      "1": 7729
+    }
+  },
+  "smote": {
+    "method": "SMOTENC",
+    "sampling_strategy": 1.0,
+    "k_neighbors": 5,
+    "applied_to": "train only"
+  },
+  "inconsistent_records_strategy": "keep all rows with original labels; audit table saved"
+}

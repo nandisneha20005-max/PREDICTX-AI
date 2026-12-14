@@ -1,0 +1,9 @@
+model_name,strategy,best_params,cv_pr_auc_mean,cv_pr_auc_std,cv_roc_auc_mean,cv_f1_mean,cv_precision_mean,cv_recall_mean
+xgboost,class_weight,"{""clf__learning_rate"": 0.1, ""clf__max_depth"": 7, ""clf__n_estimators"": 200, ""clf__subsample"": 1.0}",0.7915,0.0512,0.9686,0.7242,0.7125,0.738
+xgboost,smotenc,"{""clf__learning_rate"": 0.1, ""clf__max_depth"": 7, ""clf__n_estimators"": 200, ""clf__subsample"": 1.0}",0.7894,0.0307,0.9698,0.6695,0.5721,0.8082
+random_forest,class_weight,"{""clf__max_depth"": null, ""clf__min_samples_leaf"": 1, ""clf__n_estimators"": 200}",0.7586,0.0483,0.968,0.6983,0.7264,0.6756
+random_forest,smotenc,"{""clf__max_depth"": null, ""clf__min_samples_leaf"": 5, ""clf__n_estimators"": 100}",0.7266,0.0271,0.969,0.5958,0.4718,0.8117
+decision_tree,class_weight,"{""clf__max_depth"": 8, ""clf__min_samples_leaf"": 10}",0.6735,0.0313,0.9185,0.4785,0.3339,0.8524
+decision_tree,smotenc,"{""clf__max_depth"": 8, ""clf__min_samples_leaf"": 10}",0.5575,0.0411,0.921,0.4995,0.369,0.7783
+logistic_regression,class_weight,"{""clf__C"": 0.1}",0.4476,0.0249,0.8967,0.2326,0.1361,0.8008
+logistic_regression,smotenc,"{""clf__C"": 0.01}",0.4349,0.0126,0.8915,0.2365,0.1394,0.7822

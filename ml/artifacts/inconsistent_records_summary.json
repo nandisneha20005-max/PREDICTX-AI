@@ -1,0 +1,62 @@
+{
+  "total_rows": 10000,
+  "inconsistent_total": 27,
+  "inconsistent_share_pct": 0.27,
+  "counts_by_flag": {
+    "consistent": 9973,
+    "mode_without_failure": 18,
+    "failure_without_mode": 9
+  },
+  "mode_without_failure_by_flag": {
+    "TWF": 0,
+    "HDF": 0,
+    "PWF": 0,
+    "OSF": 0,
+    "RNF": 18
+  },
+  "rnf_total": 19,
+  "rnf_with_failure_1": 1,
+  "positives_total": 339,
+  "type_counts_by_flag": {
+    "failure_without_mode": {
+      "H": 1,
+      "L": 4,
+      "M": 4
+    },
+    "mode_without_failure": {
+      "H": 4,
+      "L": 12,
+      "M": 2
+    }
+  },
+  "mean_sensor_zscore_vs_population": {
+    "failure_without_mode": {
+      "Air temperature [K]": 0.164,
+      "Process temperature [K]": 0.131,
+      "Rotational speed [rpm]": -0.174,
+      "Torque [Nm]": 0.171,
+      "Tool wear [min]": 0.146
+    },
+    "mode_without_failure": {
+      "Air temperature [K]": 0.381,
+      "Process temperature [K]": 0.505,
+      "Rotational speed [rpm]": -0.275,
+      "Torque [Nm]": 0.355,
+      "Tool wear [min]": 0.188
+    }
+  },
+  "split_counts_by_flag": {
+    "consistent": {
+      "test": 1994,
+      "train": 7979
+    },
+    "failure_without_mode": {
+      "test": 2,
+      "train": 7
+    },
+    "mode_without_failure": {
+      "test": 4,
+      "train": 14
+    }
+  }
+}
