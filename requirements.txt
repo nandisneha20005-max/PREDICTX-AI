@@ -1,7 +1,5 @@
-# PREDICTX AI - ML requirements (Phases 2-3)
-# Pinned to the versions the Phase 3 workflow was executed and verified with
-# (on Python 3.12.3). Python 3.13 wheels are expected for these libraries but were
-# NOT verified in this session; loosen pins only after re-running the verify script.
+
+# PREDICTX AI - Machine Learning
 numpy==2.5.4
 pandas==3.0.6
 scikit-learn==1.9.1
@@ -9,3 +7,14 @@ imbalanced-learn==0.14.2
 joblib==1.6.0
 matplotlib==3.11.2
 seaborn==0.13.2
+xgboost==3.4.1
+
+# Backend - FastAPI
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# PostgreSQL - Neon
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10

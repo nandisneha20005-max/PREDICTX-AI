@@ -11,7 +11,8 @@ from dotenv import load_dotenv
 
 from backend.app.services.model_service import PROJECT_ROOT
 
-load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv(PROJECT_ROOT / ".env.local")
+load_dotenv(PROJECT_ROOT / ".env", override=True)
 
 MODEL_METADATA_PATH: Path = PROJECT_ROOT / "ml" / "saved_models" / "model_metadata.json"
 DEFAULT_THRESHOLD: float = 0.72
