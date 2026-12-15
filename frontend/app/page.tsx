@@ -1,69 +1,206 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Activity, Cpu, RefreshCw } from "lucide-react";
+import { HealthDistributionCard } from "@/components/dashboard/health-distribution-card";
+import { KpiGrid, type KpiMetrics } from "@/components/dashboard/kpi-grid";
+import { MachineStatusCard } from "@/components/dashboard/machine-status-card";
+import { ModelReadinessBanner } from "@/components/dashboard/model-readiness-banner";
+import { PredictionActivityCard } from "@/components/dashboard/prediction-activity-card";
+import { RecentAlertsCard } from "@/components/dashboard/recent-alerts-card";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { ErrorState, LoadingState } from "@/components/ui/states";
+import { api, ApiClientError } from "@/lib/api";
+import type {
+  Alert,
+  Machine,
+  PredictionRecord,
+  ReadinessResponse,
+} from "@/lib/types";
+
+export default function OverviewPage() {
+  const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
+  const [machines, setMachines] = useState<Machine[]>([]);
+  const [predictions, setPredictions] = useState<PredictionRecord[]>([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [dbUnavailable, setDbUnavailable] = useState(false);
+  const [backendError, setBackendError] = useState<unknown>(null);
+
+  const loadDashboard = useCallback(async (isRefresh = false) => {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+    setBackendError(null);
+
+    const [readyRes, machinesRes, historyRes, alertsRes] =
+      await Promise.allSettled([
+        api.health.ready(),
+        api.machines.list({ limit: 100 }),
+        api.predictions.history({ limit: 20 }),
+        api.alerts.list({ limit: 10 }),
+      ]);
+
+    if (readyRes.status === "fulfilled") {
+      setReadiness(readyRes.value);
+    } else {
+      setReadiness(null);
+      setBackendError(readyRes.reason);
+    }
+
+    const dbErrors = [machinesRes, historyRes, alertsRes]
+      .filter((r): r is PromiseRejectedResult => r.status === "rejected")
+      .map((r) => r.reason);
+
+    const hasDb503 = dbErrors.some(
+      (err) => err instanceof ApiClientError && err.isDatabaseUnavailable,
+    );
+    setDbUnavailable(hasDb503);
+
+    if (!hasDb503 && dbErrors.length > 0 && readyRes.status === "fulfilled") {
+      setBackendError(dbErrors[0]);
+    }
+
+    setMachines(machinesRes.status === "fulfilled" ? machinesRes.value : []);
+    setPredictions(historyRes.status === "fulfilled" ? historyRes.value : []);
+    setAlerts(alertsRes.status === "fulfilled" ? alertsRes.value : []);
+
+    setLoading(false);
+    setRefreshing(false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadDashboard(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadDashboard]);
+
+  const metrics: KpiMetrics = useMemo(() => {
+    if (dbUnavailable) {
+      return {
+        totalMachines: null,
+        healthyMachines: null,
+        atRiskMachines: null,
+        criticalMachines: null,
+      };
+    }
+
+    const criticalAlertMachineIds = new Set(
+      alerts
+        .filter((a) => !a.acknowledged && a.severity === "high" && a.machine_id !== null)
+        .map((a) => a.machine_id as number),
+    );
+
+    const criticalCount = machines.filter(
+      (m) => m.status === "offline" || criticalAlertMachineIds.has(m.id),
+    ).length;
+
+    return {
+      totalMachines: machines.length,
+      healthyMachines: machines.filter((m) => m.status === "operational").length,
+      atRiskMachines: machines.filter(
+        (m) => m.status === "warning" || m.status === "maintenance",
+      ).length,
+      criticalMachines: criticalCount,
+    };
+  }, [machines, alerts, dbUnavailable]);
+
+  const threshold = readiness?.classification_threshold ?? 0.72;
+  const backendErrorMessage =
+    backendError instanceof Error ? backendError.message : null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="space-y-6">
+      <PageHeader
+        title="Overview"
+        description="Fleet-wide predictive maintenance posture, recent scoring activity, and active risk alerts."
+        badge={readiness?.ready ? "Live API" : undefined}
+        badgeVariant="success"
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={refreshing}
+              onClick={() => void loadDashboard(true)}
+              icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+            >
+              Refresh
+            </Button>
+            <Link href="/machines">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Cpu className="h-3.5 w-3.5" aria-hidden="true" />}
+              >
+                Machines
+              </Button>
+            </Link>
+            <Link href="/predict">
+              <Button
+                size="sm"
+                icon={<Activity className="h-3.5 w-3.5" aria-hidden="true" />}
+              >
+                New Prediction
+              </Button>
+            </Link>
+          </>
+        }
+      />
+
+      <ModelReadinessBanner
+        readiness={readiness}
+        backendError={backendErrorMessage}
+      />
+
+      {backendError !== null && (
+        <ErrorState
+          error={backendError}
+          onRetry={() => void loadDashboard(true)}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      )}
+
+      {loading ? (
+        <LoadingState label="Loading fleet overview and model readiness..." />
+      ) : (
+        <>
+          <KpiGrid metrics={metrics} loading={refreshing} />
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <HealthDistributionCard
+              machines={machines}
+              dbUnavailable={dbUnavailable}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <PredictionActivityCard
+              predictions={predictions}
+              threshold={threshold}
+              dbUnavailable={dbUnavailable}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <div className="xl:col-span-2">
+              <MachineStatusCard
+                machines={machines}
+                dbUnavailable={dbUnavailable}
+              />
+            </div>
+            <div>
+              <RecentAlertsCard
+                alerts={alerts}
+                dbUnavailable={dbUnavailable}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
