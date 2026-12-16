@@ -5,11 +5,12 @@ import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 
 from backend.app.core.config import get_settings
 from backend.app.core.exceptions import register_exception_handlers
 from backend.app.core.logging import configure_logging
+from backend.app.core.security import require_api_key
 from backend.app.db.database import init_db
 from backend.app.routers import alerts, health, machines, maintenance, predictions
 from backend.app.services.model_service import ModelServiceError, get_model
@@ -74,11 +75,12 @@ def create_app() -> FastAPI:
             "status": "running",
         }
 
+    auth_deps = [Depends(require_api_key)]
     application.include_router(health.router)
-    application.include_router(predictions.router)
-    application.include_router(machines.router)
-    application.include_router(maintenance.router)
-    application.include_router(alerts.router)
+    application.include_router(predictions.router, dependencies=auth_deps)
+    application.include_router(machines.router, dependencies=auth_deps)
+    application.include_router(maintenance.router, dependencies=auth_deps)
+    application.include_router(alerts.router, dependencies=auth_deps)
 
     return application
 

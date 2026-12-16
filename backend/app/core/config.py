@@ -11,8 +11,8 @@ from dotenv import load_dotenv
 
 from backend.app.services.model_service import PROJECT_ROOT
 
-load_dotenv(PROJECT_ROOT / ".env.local")
-load_dotenv(PROJECT_ROOT / ".env", override=True)
+load_dotenv(PROJECT_ROOT / ".env.local", override=False)
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 MODEL_METADATA_PATH: Path = PROJECT_ROOT / "ml" / "saved_models" / "model_metadata.json"
 DEFAULT_THRESHOLD: float = 0.72
@@ -26,6 +26,7 @@ class Settings:
     debug: bool
     log_level: str
     database_url: str | None
+    api_key: str | None
     classification_threshold: float
     model_name: str
 
@@ -46,12 +47,14 @@ def get_settings() -> Settings:
     """Return cached application settings."""
     metadata = get_model_metadata()
     raw_db_url = os.getenv("DATABASE_URL", "").strip() or None
+    raw_api_key = os.getenv("API_KEY", "").strip() or None
     return Settings(
         app_name=os.getenv("APP_NAME", "PREDICTX AI API"),
         app_env=os.getenv("APP_ENV", "development"),
         debug=os.getenv("DEBUG", "false").lower() in {"1", "true", "yes"},
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
         database_url=raw_db_url,
+        api_key=raw_api_key,
         classification_threshold=DEFAULT_THRESHOLD,
         model_name=str(metadata.get("selected_model") or DEFAULT_MODEL_NAME),
     )

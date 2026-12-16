@@ -26,13 +26,7 @@ export default function AlertsPage() {
     setError(null);
     try {
       const [alertList, machineList] = await Promise.all([
-        api.alerts.list({
-          acknowledged:
-            ackFilter === "all"
-              ? undefined
-              : ackFilter === "acknowledged",
-          limit: 200,
-        }),
+        api.alerts.list({ limit: 200 }),
         api.machines.list({ limit: 500 }),
       ]);
       setAlerts(alertList);
@@ -42,7 +36,7 @@ export default function AlertsPage() {
     } finally {
       setLoading(false);
     }
-  }, [ackFilter]);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -60,10 +54,15 @@ export default function AlertsPage() {
   }, [machines]);
 
   const filteredAlerts = useMemo(() => {
-    return alerts.filter(
-      (a) => severityFilter === "all" || a.severity === severityFilter,
-    );
-  }, [alerts, severityFilter]);
+    return alerts.filter((a) => {
+      const matchesSeverity =
+        severityFilter === "all" || a.severity === severityFilter;
+      const matchesAck =
+        ackFilter === "all" ||
+        (ackFilter === "acknowledged" ? a.acknowledged : !a.acknowledged);
+      return matchesSeverity && matchesAck;
+    });
+  }, [alerts, severityFilter, ackFilter]);
 
   async function handleAcknowledge(id: number) {
     setAcknowledgingId(id);

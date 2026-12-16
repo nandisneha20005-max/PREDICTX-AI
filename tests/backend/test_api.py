@@ -13,13 +13,17 @@ from backend.app.services import prediction_service
 from backend.app.services.model_service import FEATURE_COLUMNS, ModelNotFoundError
 
 
+TEST_API_KEY = "test-predictx-api-key"
+
+
 @pytest.fixture()
 def client_no_db(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("API_KEY", TEST_API_KEY)
     get_settings.cache_clear()
     reset_db_state()
     app = create_app()
-    with TestClient(app) as client:
+    with TestClient(app, headers={"X-API-Key": TEST_API_KEY}) as client:
         yield client
     reset_db_state()
     get_settings.cache_clear()
@@ -29,11 +33,12 @@ def client_no_db(monkeypatch):
 def client_with_db(monkeypatch, tmp_path: Path):
     db_file = tmp_path / "test_predictx.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("API_KEY", TEST_API_KEY)
     get_settings.cache_clear()
     reset_db_state()
     init_db()
     app = create_app()
-    with TestClient(app) as client:
+    with TestClient(app, headers={"X-API-Key": TEST_API_KEY}) as client:
         yield client
     reset_db_state()
     get_settings.cache_clear()

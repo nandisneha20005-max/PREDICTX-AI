@@ -122,13 +122,17 @@ export default function MachinesPage() {
       header: "Type",
       render: (m) => <Badge variant="neutral">Type {m.machine_type}</Badge>,
     },
-    {
-      key: "location",
-      header: "Location",
-      render: (m) => (
-        <span className="text-slate-400">{m.location || "Unassigned"}</span>
-      ),
-    },
+    ...(selectedMachine
+      ? []
+      : [
+          {
+            key: "location",
+            header: "Location",
+            render: (m: Machine) => (
+              <span className="text-slate-400">{m.location || "Unassigned"}</span>
+            ),
+          },
+        ]),
     {
       key: "status",
       header: "Status",
@@ -140,13 +144,17 @@ export default function MachinesPage() {
         />
       ),
     },
-    {
-      key: "updated",
-      header: "Updated",
-      render: (m) => (
-        <span className="text-xs text-slate-400">{formatDateTime(m.updated_at)}</span>
-      ),
-    },
+    ...(selectedMachine
+      ? []
+      : [
+          {
+            key: "updated",
+            header: "Updated",
+            render: (m: Machine) => (
+              <span className="text-xs text-slate-400">{formatDateTime(m.updated_at)}</span>
+            ),
+          },
+        ]),
     {
       key: "actions",
       header: "Actions",
@@ -274,7 +282,7 @@ export default function MachinesPage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-              <div className={selectedMachine ? "xl:col-span-2" : "xl:col-span-3"}>
+              <div className={selectedMachine ? "min-w-0 xl:col-span-2" : "min-w-0 xl:col-span-3"}>
                 <DataTable
                   columns={columns}
                   data={filteredMachines}
@@ -285,7 +293,7 @@ export default function MachinesPage() {
               </div>
 
               {selectedMachine && (
-                <div>
+                <div className="min-w-0">
                   <MachineDetailPanel
                     machine={selectedMachine}
                     onClose={() => setSelectedMachine(null)}

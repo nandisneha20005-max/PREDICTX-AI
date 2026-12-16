@@ -19,6 +19,7 @@ __pycache__/
 # Machine Learning generated files
 *.pkl
 *.joblib
+!ml/saved_models/best_model.joblib
 *.h5
 *.onnx
 
