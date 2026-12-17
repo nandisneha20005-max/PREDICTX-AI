@@ -14,7 +14,7 @@ PREDICTX AI helps maintenance teams identify potentially abnormal machine operat
 
 ## Problem Statement
 
-**Prediction of System Failures â€” Predictive Maintenance**
+**Prediction of System Failures ” Predictive Maintenance**
 
 Unexpected equipment failures can cause production downtime, operational disruption, and maintenance costs.
 
