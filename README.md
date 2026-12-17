@@ -216,6 +216,8 @@ PREDICTX AI uses the AI4I 2020 Predictive Maintenance Dataset containing 10,000 
 | Precision | 0.85 |
 | Recall | 0.75 |
 | F1-score | 0.7969 |
+docs/ml-workflow.png.png
+
 
 **Note:** These results are from the AI4I 2020 benchmark test set. The dataset is synthetic, and the model has not been validated on real factory sensor data.
 
