@@ -44,11 +44,16 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
 
+    is_prod = settings.app_env.lower() == "production"
+
     application = FastAPI(
         title="PREDICTX AI API",
         description="AI-powered Predictive Maintenance System",
         version="1.0.0",
         debug=settings.debug,
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
         lifespan=lifespan,
     )
 
