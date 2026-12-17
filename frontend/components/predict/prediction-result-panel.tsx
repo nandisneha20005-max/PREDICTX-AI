@@ -1,4 +1,11 @@
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Info,
+  ShieldAlert,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -66,6 +73,16 @@ export function PredictionResultPanel({
     { label: "Product Type", value: `Type ${inputs.product_type}` },
   ];
 
+  const explanationFeatures = result.explanation?.features
+    ? [...result.explanation.features].sort(
+        (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
+      )
+    : [];
+  const maxAbsContribution = Math.max(
+    0.0001,
+    ...explanationFeatures.map((f) => Math.abs(f.contribution)),
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -127,6 +144,85 @@ export function PredictionResultPanel({
               </div>
             ))}
           </div>
+        </div>
+
+        {/* SHAP raw-margin explanation */}
+        <div>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Model Impact (SHAP · Raw Margin / Log-Odds)
+            </h3>
+            {result.explanation && (
+              <span className="font-mono text-[11px] text-slate-400">
+                Base margin: {result.explanation.base_value >= 0 ? "+" : ""}
+                {result.explanation.base_value.toFixed(3)}
+              </span>
+            )}
+          </div>
+
+          {result.explanation && explanationFeatures.length > 0 ? (
+            <div className="space-y-2.5 rounded-xl border border-slate-400/10 bg-[#080f1d]/75 p-3.5">
+              <p className="text-[11px] leading-relaxed text-slate-400">
+                Contributions reflect each feature&apos;s additive impact on the model&apos;s raw
+                margin (log-odds), not probability percentages or causal root causes.
+              </p>
+              <div className="space-y-2">
+                {explanationFeatures.map((feat) => {
+                  const isPositive = feat.contribution >= 0;
+                  const widthPct = Math.min(
+                    100,
+                    Math.max(4, (Math.abs(feat.contribution) / maxAbsContribution) * 100),
+                  );
+                  const signed = `${isPositive ? "+" : ""}${feat.contribution.toFixed(3)}`;
+
+                  return (
+                    <div
+                      key={feat.name}
+                      className="rounded-lg border border-slate-400/10 bg-[#0b1322]/70 px-3 py-2"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0 truncate">
+                          <span className="font-medium text-slate-200">{feat.name}</span>
+                          <span className="ml-2 font-mono text-[11px] text-slate-500">
+                            ({feat.value})
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold ${
+                            isPositive ? "text-rose-300" : "text-emerald-300"
+                          }`}
+                        >
+                          {isPositive ? (
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {signed}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full ${
+                              isPositive ? "bg-rose-500/85" : "bg-emerald-500/85"
+                            }`}
+                            style={{ width: `${widthPct}%` }}
+                          />
+                        </div>
+                        <span className="w-24 text-right text-[10px] text-slate-500">
+                          {isPositive ? "Increases output" : "Decreases output"}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-dashed border-slate-400/15 bg-[#080f1d]/50 px-3.5 py-2.5 text-xs text-slate-500">
+              Model impact explanation is unavailable for this prediction.
+            </div>
+          )}
         </div>
 
         {/* Human-reviewed maintenance guidance */}

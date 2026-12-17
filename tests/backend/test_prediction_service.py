@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from backend.app.schemas.prediction import PredictionRequest
+from backend.app.services import prediction_service
 from backend.app.services.model_service import FEATURE_COLUMNS, get_model
 from backend.app.services.prediction_service import PredictionError, predict_failure
 
@@ -82,3 +83,49 @@ def test_predict_failure_raises_prediction_error_on_nan():
 
     with pytest.raises(PredictionError):
         predict_failure(_sample_request(), model=BadModel())  # type: ignore[arg-type]
+
+
+def test_default_model_prediction_includes_valid_shap_explanation():
+    res = predict_failure(_sample_request())
+
+    assert res.explanation is not None
+    assert res.explanation.explanation_type == "raw_margin"
+    assert np.isfinite(res.explanation.base_value)
+    assert len(res.explanation.features) == 6
+    assert [f.name for f in res.explanation.features] == list(FEATURE_COLUMNS)
+    assert all(np.isfinite(f.contribution) for f in res.explanation.features)
+
+
+def test_prediction_succeeds_when_shap_raises(monkeypatch):
+    def _boom(_raw_features):
+        raise RuntimeError("shap exploded")
+
+    monkeypatch.setattr(prediction_service, "explain_prediction", _boom)
+
+    res = predict_failure(_sample_request())
+    assert 0.0 <= res.failure_probability <= 1.0
+    assert res.predicted_failure is (res.failure_probability >= 0.72)
+    assert res.explanation is None
+
+
+def test_custom_model_does_not_invoke_shap(monkeypatch):
+    called = False
+
+    def _fail_if_called(_raw_features):
+        nonlocal called
+        called = True
+        raise AssertionError("SHAP must not be invoked for custom models")
+
+    class CustomModel:
+        classes_ = np.array([0, 1])
+
+        def predict_proba(self, X):
+            return np.array([[0.8, 0.2]])
+
+    monkeypatch.setattr(prediction_service, "explain_prediction", _fail_if_called)
+
+    res = predict_failure(_sample_request(), model=CustomModel())  # type: ignore[arg-type]
+    assert called is False
+    assert res.failure_probability == pytest.approx(0.2)
+    assert res.predicted_failure is False
+    assert res.explanation is None

@@ -91,6 +91,7 @@ def test_predict_endpoint_stateless(client_no_db: TestClient):
         "predicted_failure",
         "classification_threshold",
         "model_name",
+        "explanation",
     }
     assert body["classification_threshold"] == 0.72
     assert body["model_name"] == "xgboost"

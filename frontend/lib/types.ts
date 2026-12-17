@@ -34,11 +34,24 @@ export interface PredictionRequest {
   product_type: ProductType;
 }
 
+export interface FeatureContribution {
+  name: string;
+  value: number | string;
+  contribution: number;
+}
+
+export interface PredictionExplanation {
+  explanation_type: "raw_margin";
+  base_value: number;
+  features: FeatureContribution[];
+}
+
 export interface PredictionResponse {
   failure_probability: number;
   predicted_failure: boolean;
   classification_threshold: number;
   model_name: string;
+  explanation?: PredictionExplanation | null;
 }
 
 export interface Machine {

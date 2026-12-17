@@ -9,7 +9,12 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 
 from backend.app.core.config import get_settings
-from backend.app.schemas.prediction import PredictionRequest, PredictionResponse
+from backend.app.schemas.prediction import (
+    PredictionExplanation,
+    PredictionRequest,
+    PredictionResponse,
+)
+from backend.app.services.explanation_service import explain_prediction
 from backend.app.services.model_service import FEATURE_COLUMNS, get_model
 
 logger = logging.getLogger(__name__)
@@ -65,6 +70,16 @@ def predict_failure(
     threshold = settings.classification_threshold
     predicted_failure = failure_prob >= threshold
 
+    explanation: PredictionExplanation | None = None
+    if model is None:
+        try:
+            raw_explanation = explain_prediction(raw_features)
+            if raw_explanation is not None:
+                explanation = PredictionExplanation.model_validate(raw_explanation)
+        except Exception:
+            logger.exception("Failed to attach SHAP explanation; prediction remains valid.")
+            explanation = None
+
     logger.info(
         "Prediction completed: prob=%.4f threshold=%.2f predicted_failure=%s model=%s",
         failure_prob,
@@ -78,6 +93,7 @@ def predict_failure(
         predicted_failure=predicted_failure,
         classification_threshold=threshold,
         model_name=settings.model_name,
+        explanation=explanation,
     )
 
 

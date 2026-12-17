@@ -13,20 +13,38 @@ const HOP_BY_HOP_HEADERS = new Set([
   "content-length",
 ]);
 
-function getBackendOrigin(): string {
-  return (
-    process.env.BACKEND_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://127.0.0.1:8000"
-  ).replace(/\/+$/, "");
+function getBackendOrigin(): string | null {
+  const configured = process.env.BACKEND_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/+$/, "");
+  }
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+  return "http://127.0.0.1:8000";
 }
 
 async function proxyRequest(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ): Promise<NextResponse> {
+  const backendOrigin = getBackendOrigin();
+  const apiKey = process.env.API_KEY?.trim();
+
+  if (process.env.NODE_ENV === "production" && (!backendOrigin || !apiKey)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "service_unavailable",
+          message: "Backend proxy service is not configured.",
+        },
+      },
+      { status: 503 },
+    );
+  }
+
   const { path } = await context.params;
-  const targetUrl = `${getBackendOrigin()}/api/${path.join("/")}${req.nextUrl.search}`;
+  const targetUrl = `${backendOrigin}/api/${path.join("/")}${req.nextUrl.search}`;
 
   const headers = new Headers();
   const contentType = req.headers.get("content-type");
@@ -38,7 +56,6 @@ async function proxyRequest(
     headers.set("accept", accept);
   }
 
-  const apiKey = process.env.API_KEY?.trim();
   if (apiKey) {
     headers.set("X-API-Key", apiKey);
   }
@@ -53,16 +70,22 @@ async function proxyRequest(
       headers,
       body,
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
     });
-  } catch {
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error &&
+      (err.name === "TimeoutError" || err.name === "AbortError");
     return NextResponse.json(
       {
         error: {
-          code: "backend_unreachable",
-          message: "Unable to reach the PREDICTX AI backend service.",
+          code: isTimeout ? "backend_timeout" : "backend_unreachable",
+          message: isTimeout
+            ? "The PREDICTX AI backend service timed out."
+            : "Unable to reach the PREDICTX AI backend service.",
         },
       },
-      { status: 502 },
+      { status: isTimeout ? 504 : 502 },
     );
   }
 
