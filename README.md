@@ -93,35 +93,12 @@ SHAP contributions are expressed in raw-margin/log-odds space. They are not prob
 
 ## System Architecture
 
-```text
-             USER
-               |
+## System Architecture
+
+![PREDICTX AI System Architecture](docs/architecture.png)
                v
-       Next.js Frontend
-           (Vercel)
-               |
-               v
-       Next.js API Proxy
-       (Server-side key)
-               |
-               v
-        FastAPI Backend
-            (Render)
-               |
-        +------+------+
-        |             |
-        v             v
-   XGBoost Model   PostgreSQL
-        |           (Neon)
-        v
-   SHAP Explainer
-        |
-        v
- Prediction + Explanation
-        |
-        v
- Dashboard / Alerts / History
-```
+       
+  
 
 ## Running Locally
 
