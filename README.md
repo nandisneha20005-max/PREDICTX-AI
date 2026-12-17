@@ -228,3 +228,14 @@ PREDICTX AI uses the AI4I 2020 Predictive Maintenance Dataset containing 10,000 
 ### Dashboard
 
 ![PREDICTX AI Dashboard](docs/screenshots/dashboard.webp)
+### Batch Prediction
+
+Upload a CSV file and generate predictions for multiple machine records.
+
+![PREDICTX AI Batch Prediction](docs/screenshots/batch-prediction.webp)
+
+### SHAP Explainability
+
+Understand how individual sensor features contribute to the model's prediction.
+
+![PREDICTX AI SHAP Explanation](docs/screenshots/shap-explanation.webp)
