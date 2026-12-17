@@ -80,7 +80,7 @@ Failure-mode flags are excluded from the model inputs to avoid target leakage.
 
 These metrics are from the held-out AI4I test split, not from real factory operations.
 
-## Explainable AI â€” SHAP
+## Explainable AI ” SHAP
 
 PREDICTX AI integrates SHAP (SHapley Additive exPlanations) to show how individual input features contribute to a prediction.
 
