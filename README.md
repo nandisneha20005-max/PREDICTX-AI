@@ -223,3 +223,8 @@ PREDICTX AI uses the AI4I 2020 Predictive Maintenance Dataset containing 10,000 
 ---
 
 **PREDICTX AI - Predict Before It Fails.**
+## Application Screenshots
+
+### Dashboard
+
+![PREDICTX AI Dashboard](docs/screenshots/dashboard.webp)
