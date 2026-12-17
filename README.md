@@ -1,4 +1,4 @@
-# PREDICTX AI
+﻿# PREDICTX AI
 ### Predict Before It Fails.
 
 **An AI-powered predictive maintenance platform that identifies potential machine failure risks using sensor data and explainable machine learning.**
@@ -13,7 +13,7 @@ PREDICTX AI helps maintenance teams identify potentially abnormal machine operat
 
 ## Problem Statement
 
-**Prediction of System Failures — Predictive Maintenance**
+**Prediction of System Failures â€” Predictive Maintenance**
 
 Unexpected equipment failures can cause production downtime, operational disruption, and maintenance costs.
 
@@ -79,7 +79,7 @@ Failure-mode flags are excluded from the model inputs to avoid target leakage.
 
 These metrics are from the held-out AI4I test split, not from real factory operations.
 
-## Explainable AI — SHAP
+## Explainable AI â€” SHAP
 
 PREDICTX AI integrates SHAP (SHapley Additive exPlanations) to show how individual input features contribute to a prediction.
 
@@ -190,6 +190,35 @@ PREDICTX AI is an educational and demonstration project and should support, not 
 
 The full-stack application, XGBoost prediction pipeline, SHAP explanations, database integration, security controls, and production deployment have been implemented and tested.
 
+
+## Machine Learning Workflow
+
+PREDICTX AI uses the AI4I 2020 Predictive Maintenance Dataset containing 10,000 records.
+
+### Workflow
+
+1. **Data Collection:** Load the AI4I 2020 dataset.
+2. **Exploratory Data Analysis:** Inspect data quality, distributions, class imbalance, and feature relationships.
+3. **Preprocessing:** Clean and prepare the six input features.
+4. **Train-Test Split:** Perform a stratified 80:20 split using random state 42.
+5. **Class Balancing:** Apply SMOTENC only to the training data. Keep the test data untouched.
+6. **Model Training:** Train and evaluate the XGBoost classifier.
+7. **Threshold Selection:** Select the classification threshold of 0.72 using out-of-fold training predictions.
+8. **Final Evaluation:** Evaluate the selected model on the held-out test set.
+9. **Prediction and Explainability:** Generate failure-risk predictions and SHAP-based feature explanations.
+
+### Held-Out Test Results
+
+| Metric | Result |
+|---|---:|
+| PR-AUC | 0.8296 |
+| ROC-AUC | 0.9714 |
+| Precision | 0.85 |
+| Recall | 0.75 |
+| F1-score | 0.7969 |
+
+**Note:** These results are from the AI4I 2020 benchmark test set. The dataset is synthetic, and the model has not been validated on real factory sensor data.
+
 ---
 
-**PREDICTX AI — Predict Before It Fails.**
+**PREDICTX AI - Predict Before It Fails.**
