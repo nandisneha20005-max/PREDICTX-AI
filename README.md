@@ -1,4 +1,5 @@
-﻿# PREDICTX AI
+
+ # PREDICTX AI
 ### Predict Before It Fails.
 
 **An AI-powered predictive maintenance platform that identifies potential machine failure risks using sensor data and explainable machine learning.**
@@ -90,8 +91,6 @@ The explanation panel displays:
 - Relative contribution magnitude.
 
 SHAP contributions are expressed in raw-margin/log-odds space. They are not probability percentages and do not establish causal relationships.
-
-## System Architecture
 
 ## System Architecture
 
@@ -216,7 +215,7 @@ PREDICTX AI uses the AI4I 2020 Predictive Maintenance Dataset containing 10,000 
 | Precision | 0.85 |
 | Recall | 0.75 |
 | F1-score | 0.7969 |
-docs/ml-workflow.png.png
+
 
 
 **Note:** These results are from the AI4I 2020 benchmark test set. The dataset is synthetic, and the model has not been validated on real factory sensor data.
