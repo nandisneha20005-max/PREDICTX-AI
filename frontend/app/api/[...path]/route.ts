@@ -13,6 +13,34 @@ const HOP_BY_HOP_HEADERS = new Set([
   "content-length",
 ]);
 
+const MUTATING_METHODS = new Set(["POST", "PATCH", "DELETE"]);
+
+const PRODUCTION_ORIGIN = "https://predictx-ai-mu.vercel.app";
+
+function isSameOrigin(req: NextRequest): boolean {
+  const originHeader = req.headers.get("origin");
+  if (!originHeader) {
+    return false;
+  }
+  try {
+    const requestOrigin = new URL(originHeader).origin;
+    if (process.env.NODE_ENV === "production") {
+      return requestOrigin === PRODUCTION_ORIGIN;
+    }
+    const host =
+      req.headers.get("x-forwarded-host") || req.headers.get("host");
+    const proto =
+      req.headers.get("x-forwarded-proto") ||
+      req.nextUrl.protocol.replace(":", "");
+    const expectedOrigin = host ? `${proto}://${host}` : req.nextUrl.origin;
+    return (
+      requestOrigin === expectedOrigin || requestOrigin === req.nextUrl.origin
+    );
+  } catch {
+    return false;
+  }
+}
+
 function getBackendOrigin(): string | null {
   const configured = process.env.BACKEND_URL?.trim();
   if (configured) {
@@ -28,6 +56,18 @@ async function proxyRequest(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ): Promise<NextResponse> {
+  if (MUTATING_METHODS.has(req.method) && !isSameOrigin(req)) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "forbidden_origin",
+          message: "Cross-origin or missing-origin request rejected.",
+        },
+      },
+      { status: 403 },
+    );
+  }
+
   const backendOrigin = getBackendOrigin();
   const apiKey = process.env.API_KEY?.trim();
 
